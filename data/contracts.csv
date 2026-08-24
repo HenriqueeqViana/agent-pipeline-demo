@@ -1,0 +1,10 @@
+dataset,column_name,expectation,on_violation,note
+orders,order_id,not null and unique,quarantine,Source export has known duplicates
+orders,customer_id,not null,quarantine,Orphan orders exist in the export
+orders,price,not null and > 0,quarantine,Nulls and negatives both present
+orders,freight_value,>= 0,drop,
+orders,payment_installments,between 1 and 24,fix,Zero means unknown; default to 1
+orders,order_purchase_timestamp,not in the future,quarantine,Some rows are dated 2027
+orders,order_status,lowercase one of delivered/shipped/canceled/processing/invoiced,fix,Casing is inconsistent
+orders,customer_state,uppercase 2-letter UF,fix,Casing is inconsistent
+orders,product_category,not null,fix,Empty means uncategorized

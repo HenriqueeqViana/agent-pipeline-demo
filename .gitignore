@@ -1,0 +1,25 @@
+# generated
+warehouse.db
+*.duckdb
+*.wal
+
+# credentials
+.env
+.env.*
+.omnigent-keys
+*.pem
+*.key
+
+# agent state
+.claude/settings.local.json
+.omnigent/
+*.session
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# local
+.DS_Store

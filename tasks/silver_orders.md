@@ -21,8 +21,11 @@
 4. Deduplicate on `order_id`, keeping the most recent
    `order_purchase_timestamp`.
 5. Add `_ingested_at` and `_source_file` to every row.
-6. Idempotent: running twice must not duplicate rows.
-7. Tests in `tests/` asserting each expectation holds on the output.
+6. Add `_processed_at` (TIMESTAMP) to every row, stamped when the row is
+   finalized into `silver.orders` / `silver.orders_quarantine` — distinct
+   from `_ingested_at`, which is stamped when the row enters staging.
+7. Idempotent: running twice must not duplicate rows.
+8. Tests in `tests/` asserting each expectation holds on the output.
 
 ## Interface
 

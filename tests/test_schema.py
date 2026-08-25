@@ -7,8 +7,6 @@ TIMESTAMP_COLUMNS = [
 
 DECIMAL_COLUMNS = ["price", "freight_value"]
 
-AUDIT_TIMESTAMP_COLUMNS = ["_ingested_at", "_processed_at"]
-
 
 def _column_types(con, table):
     return {row[1]: row[2] for row in con.execute(f"PRAGMA table_info('{table}')").fetchall()}
@@ -20,10 +18,12 @@ def test_timestamp_columns_are_cast_to_timestamp(con):
         assert types[column].upper().startswith("TIMESTAMP"), (column, types[column])
 
 
-def test_audit_timestamp_columns_are_timestamp_type(con):
-    types = _column_types(con, "silver.orders")
-    for column in AUDIT_TIMESTAMP_COLUMNS:
-        assert types[column].upper().startswith("TIMESTAMP"), (column, types[column])
+def test_processed_at_is_exactly_timestamp_type_on_every_table(con):
+    # Exact match, not startswith: now() is TIMESTAMP WITH TIME ZONE, which
+    # also starts with "TIMESTAMP" and would silently pass a looser check.
+    for table in ("silver.orders", "silver.orders_quarantine"):
+        types = _column_types(con, table)
+        assert types["_processed_at"].upper() == "TIMESTAMP", (table, types["_processed_at"])
 
 
 def test_price_and_freight_value_are_decimal_10_2(con):

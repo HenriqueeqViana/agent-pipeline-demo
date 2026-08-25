@@ -11,9 +11,13 @@ beyond `uv`.
 ```bash
 make setup     # venv + duckdb + pytest
 make build     # create warehouse.db from the parquet and the contract
+python pipelines/silver_orders.py   # build silver.orders / silver.orders_quarantine
 make test      # run the tests
 make verify    # definition of done
 ```
+
+See [docs/pipeline.md](docs/pipeline.md) for what the pipeline does and why,
+and [docs/data-dictionary.md](docs/data-dictionary.md) for the output schema.
 
 ## The agents
 
@@ -43,8 +47,8 @@ data/landing/  the source parquet
 data/          the data contract
 agents/        three agent definitions
 tasks/         the task spec
-pipelines/     pipeline code       (written on stage)
-tests/         tests               (written on stage)
-docs/          flowchart and docs  (written on stage)
+pipelines/     the bronze-to-silver pipeline (pipelines/silver_orders.py)
+tests/         tests asserting each contract expectation holds on the output
+docs/          pipeline.md (flowchart + rules) and data-dictionary.md
 scripts/       bootstrap and verification SQL
 ```

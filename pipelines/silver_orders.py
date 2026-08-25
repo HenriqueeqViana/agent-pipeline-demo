@@ -71,6 +71,7 @@ FINAL_COLUMNS = [
     "seller_state",
     "_ingested_at",
     "_source_file",
+    "_processed_at",
 ]
 
 
@@ -179,18 +180,22 @@ def run(con):
         if count:
             raise RuntimeError(f"Contract violation configured to fail the pipeline: {reason} ({count} rows)")
 
-    final_cols_sql = ", ".join(FINAL_COLUMNS)
+    # _processed_at is stamped here rather than alongside _ingested_at in the
+    # staging query: it marks when the row was finalized into its destination
+    # table (after contract validation/routing), not when it entered staging.
+    passthrough_cols_sql = ", ".join(c for c in FINAL_COLUMNS if c != "_processed_at")
 
     con.execute(f"""
         CREATE OR REPLACE TABLE silver.orders AS
-        SELECT {final_cols_sql}
+        SELECT {passthrough_cols_sql}, now() AS _processed_at
         FROM silver._flagged
         WHERE NOT _drop_flag AND len(_reasons) = 0
     """)
 
     con.execute(f"""
         CREATE OR REPLACE TABLE silver.orders_quarantine AS
-        SELECT {final_cols_sql}, array_to_string(_reasons, '; ') AS reject_reason
+        SELECT {passthrough_cols_sql}, now() AS _processed_at,
+               array_to_string(_reasons, '; ') AS reject_reason
         FROM silver._flagged
         WHERE NOT _drop_flag AND len(_reasons) > 0
     """)
